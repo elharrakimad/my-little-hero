@@ -273,6 +273,8 @@ async def preview_cover(
         offer = get_pack(pack_id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if not offer.get("active", False):
+        raise HTTPException(status_code=400, detail="Les offres imprimées sont temporairement indisponibles. Choisissez le PDF numérique.")
     parent_phone, parent_email = validate_parent_contact(parent_phone, parent_email)
     child_gender = child_gender.strip()
     if child_gender not in {"girl", "boy"}:
@@ -294,9 +296,9 @@ async def preview_cover(
         selected_themes = [selected_theme]
     if len(selected_themes) != offer.get("theme_count", len(offer["styles"])):
         raise HTTPException(status_code=400, detail="Le nombre d’aventures ne correspond pas au pack.")
-    if pack_id == 1 and book_style != "coloring":
-        raise HTTPException(status_code=400, detail="Le pack Digital comprend uniquement une histoire à colorier.")
-    styles = offer["styles"]
+    if book_style not in offer.get("available_styles", offer["styles"]):
+        raise HTTPException(status_code=400, detail="Ce format numérique n’est pas disponible.")
+    styles = [book_style] if offer.get("available_styles") else offer["styles"]
 
     if not name or not age or age_value is None or not selected_themes:
         raise HTTPException(status_code=400, detail="Informations incomplètes.")

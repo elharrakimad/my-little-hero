@@ -1,4 +1,5 @@
 from packs import PACKS
+ACTIVE_PACKS = {i: p for i, p in PACKS.items() if p.get("active", False)}
 from book_style import cover_subtitle
 import streamlit as st
 import streamlit.components.v1 as components
@@ -87,8 +88,18 @@ def theme_count(pack):
 
 def selected_book_adventures():
     pack = st.session_state.pack
+    if pack not in ACTIVE_PACKS:
+        raise ValueError("Les offres imprimées sont temporairement indisponibles.")
     selected = list(st.session_state.adventures[:theme_count(pack)])
     return selected * 2 if PACKS[pack].get("paired_story") else selected
+
+
+def selected_styles():
+    offer = ACTIVE_PACKS[st.session_state.pack]
+    style = st.session_state.get("book_style", "coloring")
+    if style not in offer.get("available_styles", offer["styles"]):
+        raise ValueError("Format numérique indisponible.")
+    return [style] if offer.get("available_styles") else offer["styles"]
 
 
 THEMES = [
@@ -152,6 +163,16 @@ if "step" not in st.session_state:
 
 if "pack" not in st.session_state:
     st.session_state.pack = 1
+
+if st.session_state.pack not in ACTIVE_PACKS:
+    st.session_state.pack = 1
+    st.session_state.step = 1
+    st.session_state.preview_id = ""
+    st.session_state.cover_paths = []
+
+if "book_style" not in st.session_state:
+    st.session_state.book_style = "coloring"
+st.session_state.format = "digital"
 
 if "format" not in st.session_state:
     st.session_state.format = "digital"
@@ -381,7 +402,7 @@ def save_order_metadata():
         order["adventures"].append({
             "number": i,
             "child_gender": st.session_state.child_gender,
-            "book_style": PACKS[st.session_state.pack]["styles"][i-1],
+            "book_style": selected_styles()[i-1],
             "digital_copy_included": PACKS[st.session_state.pack]["pdf_included"],
             "theme": theme,
             "idea": adventure["idea"],
@@ -497,7 +518,7 @@ def create_preview_covers():
                     adventure["quality"],
                     st.session_state.language,
                     adventure["title"],
-                    PACKS[st.session_state.pack]["styles"][i-1],
+                    selected_styles()[i-1],
                 )
             cover_path.write_bytes(cover_bytes)
 
@@ -916,14 +937,14 @@ if st.session_state.step == 1:
 
     st.markdown('<div class="section-title">✨ Choisis ton pack</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="section-text">Le même petit héros peut vivre plusieurs aventures.</div>',
+        '<div class="section-text">Une aventure personnalisée en PDF, en couleur ou à colorier.</div>',
         unsafe_allow_html=True
     )
 
-    cols = st.columns(5)
+    cols = st.columns(len(ACTIVE_PACKS))
 
     descriptions = {i: p["contents"] for i, p in PACKS.items()}
-    for col, number in zip(cols, PACKS):
+    for col, number in zip(cols, ACTIVE_PACKS):
         with col:
             selected = st.session_state.pack == number
             popular = number == 3
@@ -934,7 +955,7 @@ if st.session_state.step == 1:
                     {PACK_ICONS[number]} {PACK_NAMES[number]}
                 </div>
                 <div class="offer-desc">{descriptions[number]}</div>
-                <div class="offer-price"><strong>{PACKS[number]['price']} DH</strong> · Livraison séparée</div>
+                <div class="offer-price"><strong>{PACKS[number]['price']} DH</strong> · PDF numérique</div>
             </div>
             """, unsafe_allow_html=True)
 
@@ -948,7 +969,15 @@ if st.session_state.step == 1:
                 st.session_state.cover_paths = []
                 st.rerun()
 
-    st.session_state.format = "digital" if st.session_state.pack == 1 else "print" if st.session_state.pack in (2, 3) else "both"
+    style = st.selectbox("Version du PDF", ["coloring", "colored"],
+        index=["coloring", "colored"].index(st.session_state.book_style),
+        format_func=lambda value: "À colorier" if value == "coloring" else "En couleur")
+    if style != st.session_state.book_style:
+        st.session_state.book_style = style
+        st.session_state.preview_id = ""
+        st.session_state.cover_paths = []
+        st.session_state.order_number = ""
+    st.session_state.format = "digital"
 
     price = PRICES[st.session_state.pack][st.session_state.format]
 
@@ -956,7 +985,7 @@ if st.session_state.step == 1:
     <div class="summary">
         <b>Pack choisi :</b> {PACK_NAMES[st.session_state.pack]} — {adventure_count(st.session_state.pack)} aventure(s)<br>
         <b>Format :</b> {FORMAT_NAMES[st.session_state.format]}
-        <div class="total">{price} DH · Livraison séparée</div>
+        <div class="total">{price} DH · Envoi numérique du PDF</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -973,7 +1002,7 @@ elif st.session_state.step == 2:
 
     st.markdown('<div class="section-title">🧒 Présente-nous ton petit héros</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="section-text">Une seule photo suffit, même pour un pack de deux livres.</div>',
+        '<div class="section-text">Une seule photo suffit pour personnaliser son livre numérique.</div>',
         unsafe_allow_html=True
     )
 
@@ -1462,7 +1491,7 @@ elif st.session_state.step == 4:
         <div class="lock-title">🔒 Le livre complet est réservé à la commande</div>
         <div class="lock-text">
             Après validation de la commande, nous préparons les livres et les fichiers inclus dans votre pack.
-            Pour les commandes imprimées, les livres sont ensuite regroupés dans un seul colis.
+            Votre livre personnalisé sera envoyé au format PDF, en couleur ou à colorier.
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -1475,7 +1504,7 @@ elif st.session_state.step == 4:
         <b>Pack :</b> {PACK_NAMES[pack]} — {count} aventure(s)<br>
         <b>Format :</b> {FORMAT_NAMES[fmt]}<br>
         <b>Langue :</b> {st.session_state.language}
-        <div class="total">Total hors livraison : {price} DH</div>
+        <div class="total">Total : {price} DH</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -1519,8 +1548,9 @@ elif st.session_state.step == 4:
                 f"🌍 Langue : {st.session_state.language}\n"
                 f"📦 Pack : {PACK_NAMES[pack]} — {count} aventure(s)\n"
                 f"🎁 Format : {FORMAT_NAMES[fmt]}\n"
-                f"💰 Total hors livraison : {price} DH\n"
-                f"Contenu : {PACKS[pack]['contents']}\nLivraison séparée, confirmée avant paiement.\n\n"
+                f"💰 Total : {price} DH\n"
+                f"Version : {'En couleur' if st.session_state.book_style == 'colored' else 'À colorier'}\n"
+                f"Contenu : {PACKS[pack]['contents']}\nEnvoi numérique du PDF, aucun colis.\n\n"
                 + "\n\n".join(details)
                 + "\n\nJe souhaite valider ma commande."
             )

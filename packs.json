@@ -3,7 +3,9 @@
     "id": 1,
     "name": "Digital",
     "price": 79,
-    "contents": "PDF personnalisé à colorier et à imprimer",
+    "contents": "PDF personnalisé en couleur ou à colorier",
+    "active": true,
+    "available_styles": ["coloring", "colored"],
     "styles": [
       "coloring"
     ],
@@ -13,6 +15,7 @@
   {
     "id": 2,
     "name": "Petit Artiste",
+    "active": false,
     "price": 149,
     "contents": "Livre A4 à colorier",
     "styles": [
@@ -24,6 +27,7 @@
   {
     "id": 3,
     "name": "Mon Histoire",
+    "active": false,
     "price": 199,
     "contents": "Livre A5 couleur",
     "styles": [
@@ -35,6 +39,7 @@
   {
     "id": 4,
     "name": "Super Héros",
+    "active": false,
     "price": 249,
     "contents": "Livre A5 couleur + livre A4 de la même histoire à colorier, images pleine page sans texte + PDF",
     "styles": [
@@ -48,6 +53,7 @@
   {
     "id": 5,
     "name": "Ultimate Hero",
+    "active": false,
     "price": 349,
     "contents": "Deux livres : A5 couleur + A4 de la même histoire à colorier, images pleine page sans texte + crayons + boîte rigide personnalisée + carte cadeau + PDF",
     "styles": [

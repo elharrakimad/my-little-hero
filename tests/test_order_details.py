@@ -84,10 +84,10 @@ class OrderDetailsTests(unittest.TestCase):
         self.assertEqual(row["status"], "WAITING_FOR_PAYMENT")
         self.assertEqual(row["adventures"][0]["book_style"], "coloring")
         params["book_style"] = "colored"
-        params["pack_id"] = 3
+        params["pack_id"] = 1
         asyncio.run(self.ns["preview_cover"](**params))
         self.assertEqual(db.rows[1]["adventures"][0]["book_style"], "colored")
-        self.assertEqual(db.rows[1]["total_price"], 199)
+        self.assertEqual(db.rows[1]["total_price"], 79)
         params["parent_phone"] = ""
         self.ns["get_openai_client"] = lambda: self.fail("Invalid contact must fail before paid work")
         with self.assertRaises(RequestError): asyncio.run(self.ns["preview_cover"](**params))
@@ -115,6 +115,8 @@ class OrderDetailsTests(unittest.TestCase):
             generate_cover=lambda *args: cover_calls.append(args) or b"test")
         from packs import PACKS
         for pack_id, offer in PACKS.items():
+            if not offer.get("active"):
+                continue
             with self.subTest(pack=offer["name"]):
                 before_titles, before_covers = len(title_calls), len(cover_calls)
                 params = dict(child_name="Test", child_age="7", language="Français",
@@ -154,13 +156,14 @@ class OrderDetailsTests(unittest.TestCase):
                     theme="Science", photo=None, child_gender="girl", parent_phone="0612345678"))
             self.assertIn("3 et 16", error.exception.detail)
 
-    def test_digital_cannot_request_a_colored_story(self):
-        self.ns["get_openai_client"] = lambda: self.fail("Digital color must fail before paid work")
-        with self.assertRaises(RequestError) as error:
-            asyncio.run(self.ns["preview_cover"](child_name="Test", child_age="7", theme="Science",
-                photo=None, child_gender="boy", parent_phone="0612345678", pack_id=1, book_style="colored"))
-        self.assertEqual(error.exception.status_code, 400)
-        self.assertIn("Digital", error.exception.detail)
+    def test_printed_packs_are_blocked_before_photo_or_paid_ai_work(self):
+        self.ns["get_openai_client"] = lambda: self.fail("Printed packs must fail before paid work")
+        for pack_id in (2, 3, 4, 5):
+            with self.subTest(pack=pack_id), self.assertRaises(RequestError) as error:
+                asyncio.run(self.ns["preview_cover"](child_name="Test", child_age="7", theme="Science",
+                    photo=None, child_gender="boy", parent_phone="0612345678", pack_id=pack_id))
+            self.assertEqual(error.exception.status_code, 400)
+            self.assertIn("temporairement", error.exception.detail)
 
     def test_invalid_book_style_is_rejected_before_any_ai_work(self):
         self.ns["get_openai_client"] = lambda: self.fail("Invalid style must not start paid work")

@@ -1,4 +1,10 @@
-# Packs — 10 novembre 2026
+# Packs — lancement numérique uniquement
+
+Depuis le 26 décembre 2026, seul le pack Digital (79 DH) est ouvert aux nouvelles commandes : un PDF personnalisé, au choix en couleur (`colored`) ou à colorier (`coloring`). Les deux versions ne sont pas automatiquement réunies dans une commande.
+
+Les offres imprimées 2 à 5 sont temporairement désactivées via `active: false`. Elles restent au catalogue historique pour préserver les commandes existantes. L’API refuse ces offres avant tout appel IA ; le catalogue navigateur ne contient que les offres actives. Le choix du style est conservé jusqu’à la génération et à la commande WhatsApp. Aucun frais de livraison physique n’est annoncé pour les nouvelles commandes.
+
+Les spécifications ci-dessous décrivent aussi les offres historiques, actuellement suspendues.
 
 `packs.json` est le catalogue serveur. `packs.js` en reprend les données pour le navigateur ; le test `tests/packs.test.cjs` vérifie leur égalité et les grilles HTML.
 
