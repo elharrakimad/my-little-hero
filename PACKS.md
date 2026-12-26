@@ -1,6 +1,6 @@
 # Packs — lancement numérique uniquement
 
-Depuis le 26 décembre 2026, seul le pack Digital (79 DH) est ouvert aux nouvelles commandes : un PDF personnalisé, au choix en couleur (`colored`) ou à colorier (`coloring`). Les deux versions ne sont pas automatiquement réunies dans une commande.
+Depuis le 26 décembre 2026, seul le pack Digital est ouvert aux nouvelles commandes : PDF à colorier (`coloring`) à 79 DH, PDF en couleur (`colored`) à 119 DH. Les deux versions ne sont pas automatiquement réunies dans une commande. `style_prices` définit ces prix ; `get_pack_price` est utilisé pour le devis et la commande stockée côté serveur.
 
 Les offres imprimées 2 à 5 sont temporairement désactivées via `active: false`. Elles restent au catalogue historique pour préserver les commandes existantes. L’API refuse ces offres avant tout appel IA ; le catalogue navigateur ne contient que les offres actives. Le choix du style est conservé jusqu’à la génération et à la commande WhatsApp. Aucun frais de livraison physique n’est annoncé pour les nouvelles commandes.
 

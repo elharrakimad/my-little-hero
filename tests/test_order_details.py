@@ -23,7 +23,7 @@ def production_namespace():
     functions = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in names]
     for function in functions:
         function.decorator_list = []
-    ns = dict(get_pack=__import__("packs").get_pack, IDENTITY_INSTRUCTION=IDENTITY_INSTRUCTION, re=re, json=json, HTTPException=RequestError, Form=lambda default: default,
+    ns = dict(get_pack=__import__("packs").get_pack, get_pack_price=__import__("packs").get_pack_price, IDENTITY_INSTRUCTION=IDENTITY_INSTRUCTION, re=re, json=json, HTTPException=RequestError, Form=lambda default: default,
               File=lambda default: default, UploadFile=object, base64=base64,
               MAX_PHOTO_BYTES=8*1024*1024, datetime=datetime, uuid=uuid, validate_book_style=__import__("book_style").validate_book_style)
     exec(compile(ast.Module(body=functions, type_ignores=[]), "api.py", "exec"), ns)
@@ -85,9 +85,11 @@ class OrderDetailsTests(unittest.TestCase):
         self.assertEqual(row["adventures"][0]["book_style"], "coloring")
         params["book_style"] = "colored"
         params["pack_id"] = 1
-        asyncio.run(self.ns["preview_cover"](**params))
+        colored_result = asyncio.run(self.ns["preview_cover"](**params))
         self.assertEqual(db.rows[1]["adventures"][0]["book_style"], "colored")
-        self.assertEqual(db.rows[1]["total_price"], 79)
+        self.assertEqual(db.rows[1]["total_price"], 119)
+        self.assertEqual(colored_result["total_price"], 119)
+        self.assertEqual(result["total_price"], 79)
         params["parent_phone"] = ""
         self.ns["get_openai_client"] = lambda: self.fail("Invalid contact must fail before paid work")
         with self.assertRaises(RequestError): asyncio.run(self.ns["preview_cover"](**params))

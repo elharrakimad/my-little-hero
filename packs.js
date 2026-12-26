@@ -1,1 +1,1 @@
-window.MLH_PACKS={"1": {"id": 1, "name": "Digital", "price": 79, "contents": "PDF personnalisé en couleur ou à colorier", "active": true, "available_styles": ["coloring", "colored"], "styles": ["coloring"], "pdf_included": true, "theme_count": 1}};
+window.MLH_PACKS={"1": {"id": 1, "name": "Digital", "price": 79, "style_prices": {"coloring": 79, "colored": 119}, "contents": "PDF personnalisé en couleur ou à colorier", "active": true, "available_styles": ["coloring", "colored"], "styles": ["coloring"], "pdf_included": true, "theme_count": 1}};

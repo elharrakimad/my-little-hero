@@ -471,3 +471,5 @@ footer>small a { color: #ffdf80; }
 
 /* Temporary digital-only launch. */
 .pricing-grid.digital-only-grid,.choice-grid.digital-only-grid{grid-template-columns:minmax(0,560px);justify-content:center}
+
+.digital-prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:22px 0}.digital-prices span{display:flex;flex-direction:column;gap:8px;background:#f3efff;border-radius:14px;padding:18px}.digital-prices b{font-size:28px;color:#30234e}@media(max-width:420px){.digital-prices{grid-template-columns:1fr}}

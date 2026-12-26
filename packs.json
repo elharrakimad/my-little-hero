@@ -3,6 +3,7 @@
     "id": 1,
     "name": "Digital",
     "price": 79,
+    "style_prices": {"coloring": 79, "colored": 119},
     "contents": "PDF personnalisé en couleur ou à colorier",
     "active": true,
     "available_styles": ["coloring", "colored"],

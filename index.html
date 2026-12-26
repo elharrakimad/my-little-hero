@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261031-magic">
-<link rel="stylesheet" href="magic.css?v=20261226-digital-only">
+<link rel="stylesheet" href="magic.css?v=20261226-pdf-prices">
 </head>
 <body class="magic-site">
 <a class="skip-link" href="#creation">Aller à la création</a>
@@ -77,7 +77,7 @@
 <section class="section packs" id="packs">
   <div class="section-heading center"><div class="eyebrow">LE LIVRE NUMÉRIQUE</div><h2>Choisissez son <span>format numérique</span></h2><p>Une aventure personnalisée en PDF, à choisir en couleur ou à colorier.</p></div>
   <div class="pricing-grid digital-only-grid">
-<article class="price-card"><h3>Digital</h3><div class="price">79 <small>DH</small></div><p>PDF personnalisé en couleur ou à colorier</p><p>Envoi numérique du PDF. Aucun colis.</p><button type="button" class="btn btn-primary full" data-pack="1">Choisir Digital →</button></article>
+<article class="price-card"><h3>Digital</h3><div class="price-options digital-prices"><span>PDF à colorier <b>79 DH</b></span><span>PDF en couleur <b>119 DH</b></span></div><p>PDF personnalisé en couleur ou à colorier</p><p>Envoi numérique du PDF. Aucun colis.</p><button type="button" class="btn btn-primary full" data-pack="1">Choisir Digital →</button></article>
 
 
 
@@ -92,8 +92,8 @@
     <div class="wizard-progress"><div class="progress-track"><span id="progressBar" role="progressbar" aria-label="Étape de création" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"></span></div><div class="steps-labels"><span class="active">1. Pack</span><span>2. Héros</span><span>3. Aventure</span><span>4. Aperçu</span></div></div>
 
     <div class="wizard-card" data-step="1">
-      <div class="step-kicker">ÉTAPE 1 SUR 4</div><h3>Choisissez son expérience</h3><p class="muted">79 DH par PDF personnalisé. Choisissez la couleur ou le coloriage à l’étape suivante.</p>
-      <div class="choice-grid digital-only-grid"><button type="button" class="choice" data-wizard-pack="1"><b>Digital</b><span>79 DH · PDF personnalisé en couleur ou à colorier</span></button>
+      <div class="step-kicker">ÉTAPE 1 SUR 4</div><h3>Choisissez son expérience</h3><p class="muted">PDF à colorier : 79 DH. PDF en couleur : 119 DH. Choisissez votre version à l’étape suivante.</p>
+      <div class="choice-grid digital-only-grid"><button type="button" class="choice" data-wizard-pack="1"><b>Digital</b><span>À colorier : 79 DH · En couleur : 119 DH</span></button>
 
 
 
@@ -107,7 +107,7 @@
         <label>Prénom<input id="childName" placeholder="Ex. Yassir"></label>
         <label>Âge<select id="childAge"><option value="">Choisir</option><option>3 ans</option><option>4 ans</option><option>5 ans</option><option>6 ans</option><option>7 ans</option><option>8 ans</option><option>9 ans</option><option>10 ans</option><option>11 ans</option><option>12 ans</option><option>13 ans</option><option>14 ans</option><option>15 ans</option><option>16 ans</option></select></label>
         <label>Votre enfant<select id="childGender" required><option value="">Choisir</option><option value="girl">Fille</option><option value="boy">Garçon</option></select></label>
-        <label>Type de livre<select id="bookStyle"><option value="coloring">Histoire à colorier</option><option value="colored">Histoire déjà en couleur</option></select></label>
+        <label>Type de livre<select id="bookStyle"><option value="coloring">Histoire à colorier · 79 DH</option><option value="colored">Histoire déjà en couleur · 119 DH</option></select></label>
         <label>Langue<select id="language"><option>Français</option><option>English</option><option>Español</option><option>العربية</option></select></label>
         <label>Téléphone du parent (obligatoire)<input id="parentPhone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="25" placeholder="Ex. +212 6 12 34 56 78" aria-describedby="parentContactHint"></label>
         <label>E-mail du parent (facultatif)<input id="parentEmail" type="email" autocomplete="email" maxlength="254" placeholder="Ex. parent@exemple.com"></label>
@@ -208,9 +208,9 @@
 </footer>
 <script src="theme-catalog.js?v=20261103-lumo"></script>
 <script src="themes.js?v=20261102-comics"></script>
-<script src="packs.js?v=20261226-digital-only"></script>
+<script src="packs.js?v=20261226-pdf-prices"></script>
 <script src="analytics.js?v=20261114"></script>
-<script src="script.js?v=20261226-digital-only"></script>
-<script src="preview.js?v=20261226-digital-only"></script>
+<script src="script.js?v=20261226-pdf-prices"></script>
+<script src="preview.js?v=20261226-pdf-prices"></script>
 </body>
 </html>

@@ -62,7 +62,9 @@ document.addEventListener("DOMContentLoaded",()=>{
       let data={};
       try{data=await response.json();}catch(_){data={};}
       if(!response.ok)throw new Error(data.detail||"Erreur de génération.");
-      if(data.pack_id!==pack||data.total_price!==window.MLH_PACKS?.[pack]?.price)throw new Error("Le catalogue du serveur doit être mis à jour. Contactez-nous sur WhatsApp avant paiement.");
+      const offer=window.MLH_PACKS?.[pack];
+      const expectedPrice=offer?.style_prices?.[bookStyle]??offer?.price;
+      if(data.pack_id!==pack||data.total_price!==expectedPrice)throw new Error("Le catalogue du serveur doit être mis à jour. Contactez-nous sur WhatsApp avant paiement.");
       if(!Array.isArray(data.covers)||!data.covers.length)throw new Error("Aucune couverture générée.");
 
       data.covers.forEach((cover,index)=>{

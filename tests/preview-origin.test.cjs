@@ -88,3 +88,20 @@ test('server quote must match the selected offer before WhatsApp is enabled', as
   assert.equal(window.MLH_ORDER_REF,quotedPrice===249?'MLH-TEST':'');
  }
 });
+
+test('digital quote is verified against the selected version before WhatsApp is enabled', async()=>{
+ for(const [style, quotedPrice, expected] of [['coloring',79,true],['colored',119,true],['colored',79,false],['coloring',119,false]]){
+  const button={disabled:false,setAttribute(){},removeAttribute(){}};
+  const node={hidden:false,innerHTML:'',textContent:'',appendChild(){},setAttribute(){}};
+  const window={location:{protocol:'https:'},MLH_PACKS:{1:{price:79,style_prices:{coloring:79,colored:119}}}};
+  const document={addEventListener:(_,fn)=>fn(),documentElement:{lang:'fr'},
+   getElementById:id=>id==='orderButton'?button:node,querySelector:()=>null,
+   createElement:()=>({appendChild(){}})};
+  vm.runInNewContext(fs.readFileSync('preview.js','utf8'),{window,document,alert(){},console:{error(){}},
+   FormData:class {append(){}},fetch:async()=>({ok:true,json:async()=>({pack_id:1,total_price:quotedPrice,order_ref:'MLH-TEST',covers:[{title:'Science',cover_data_url:'data:image/png;base64,dGVzdA=='}]})})});
+  const ok=await window.generateStoryPreview({pack:1,bookStyle:style,name:'Test',age:7,gender:'boy',themes:['Science'],photoFile:{},parentPhone:'0612345678'});
+  assert.equal(ok,expected);
+  assert.equal(button.disabled,!expected);
+  assert.equal(window.MLH_ORDER_REF,expected?'MLH-TEST':'');
+ }
+});

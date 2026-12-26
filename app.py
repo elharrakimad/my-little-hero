@@ -1,4 +1,4 @@
-from packs import PACKS
+from packs import PACKS, get_pack_price
 ACTIVE_PACKS = {i: p for i, p in PACKS.items() if p.get("active", False)}
 from book_style import cover_subtitle
 import streamlit as st
@@ -78,7 +78,6 @@ def get_order_number():
         )
     return st.session_state.order_number
 
-PRICES = {i: {fmt: p["price"] for fmt in ("digital", "print", "both")} for i, p in PACKS.items()}
 FORMAT_NAMES = {"digital": "PDF", "print": "Livre imprimé", "both": "Deux livres + PDF"}
 def adventure_count(pack):
     return len(PACKS[pack]["styles"])
@@ -100,6 +99,10 @@ def selected_styles():
     if style not in offer.get("available_styles", offer["styles"]):
         raise ValueError("Format numérique indisponible.")
     return [style] if offer.get("available_styles") else offer["styles"]
+
+
+def selected_price():
+    return get_pack_price(st.session_state.pack, st.session_state.book_style)
 
 
 THEMES = [
@@ -388,7 +391,7 @@ def save_order_metadata():
         "language": st.session_state.language,
         "pack": st.session_state.pack,
         "format": st.session_state.format,
-        "price": PRICES[st.session_state.pack][st.session_state.format],
+        "price": selected_price(),
         "reference_path": reference_storage_path,
         "adventures": [],
     }
@@ -425,7 +428,7 @@ def save_order_metadata():
         "language": st.session_state.language,
         "pack": PACK_NAMES[st.session_state.pack],
         "adventure_count": adventure_count(st.session_state.pack),
-        "total_price": PRICES[st.session_state.pack][st.session_state.format],
+        "total_price": selected_price(),
         "status": "WAITING_FOR_PAYMENT",
         "adventures": order["adventures"],
         "reference_path": reference_storage_path,
@@ -955,7 +958,7 @@ if st.session_state.step == 1:
                     {PACK_ICONS[number]} {PACK_NAMES[number]}
                 </div>
                 <div class="offer-desc">{descriptions[number]}</div>
-                <div class="offer-price"><strong>{PACKS[number]['price']} DH</strong> · PDF numérique</div>
+                <div class="offer-price">À colorier : <strong>{get_pack_price(number, 'coloring')} DH</strong> · En couleur : <strong>{get_pack_price(number, 'colored')} DH</strong></div>
             </div>
             """, unsafe_allow_html=True)
 
@@ -971,7 +974,7 @@ if st.session_state.step == 1:
 
     style = st.selectbox("Version du PDF", ["coloring", "colored"],
         index=["coloring", "colored"].index(st.session_state.book_style),
-        format_func=lambda value: "À colorier" if value == "coloring" else "En couleur")
+        format_func=lambda value: ("À colorier" if value == "coloring" else "En couleur") + f" · {get_pack_price(st.session_state.pack, value)} DH")
     if style != st.session_state.book_style:
         st.session_state.book_style = style
         st.session_state.preview_id = ""
@@ -979,7 +982,7 @@ if st.session_state.step == 1:
         st.session_state.order_number = ""
     st.session_state.format = "digital"
 
-    price = PRICES[st.session_state.pack][st.session_state.format]
+    price = selected_price()
 
     st.markdown(f"""
     <div class="summary">
@@ -1215,7 +1218,7 @@ elif st.session_state.step == 4:
     pack = st.session_state.pack
     count = adventure_count(pack)
     fmt = st.session_state.format
-    price = PRICES[pack][fmt]
+    price = selected_price()
     name = st.session_state.child_name
     adventures = st.session_state.adventures
     # Liste exacte des aventures correspondant au pack sélectionné.

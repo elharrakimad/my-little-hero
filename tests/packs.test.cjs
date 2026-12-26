@@ -11,8 +11,9 @@ test('catalogue agrees with generated browser data and both public pack grids',(
  for(const file of ['index.html','web/index.html']){
   const html=fs.readFileSync(file,'utf8');
   for(const p of active){
-   assert.match(html,new RegExp(`data-wizard-pack="${p.id}"><b>${p.name}</b><span>${p.price} DH`));
-   assert.match(html,new RegExp(`<h3>${p.name}</h3><div class="price">${p.price} `));
+   assert.match(html,new RegExp(`data-wizard-pack="${p.id}"><b>${p.name}</b>`));
+   assert.match(html, /PDF à colorier <b>79 DH<\/b>/);
+   assert.match(html, /PDF en couleur <b>119 DH<\/b>/);
   }
   assert.doesNotMatch(html,/data-(?:wizard-)?pack="[2-5]"/);
   assert.match(html,/Envoi numérique du PDF/);
@@ -34,7 +35,14 @@ for(const style of ['coloring','colored'])for(const offer of active)test(`${offe
  get('bookStyle').value=style;
  get('bookStyle').events.change();
  assert.equal(get('bookStyle').value,style);
- assert.equal(get('summaryPrice').textContent,`${offer.price} DH`);
+ const selectedPrice=offer.style_prices[style];
+ assert.equal(get('summaryPrice').textContent,`${selectedPrice} DH`);
+ // Switching versions must recalculate in both directions, including a return.
+ get('bookStyle').value=style==='colored'?'coloring':'colored';
+ get('bookStyle').events.change();
+ assert.equal(get('summaryPrice').textContent,`${offer.style_prices[get('bookStyle').value]} DH`);
+ get('bookStyle').value=style;
+ get('bookStyle').events.change();
  assert.equal(get('summaryContents').textContent,offer.contents);
  await next[0].events.click();
  for(const [id,value] of Object.entries({childName:'Adam',childAge:'7 ans',language:'Français',childGender:'boy',parentPhone:'0612345678'}))get(id).value=value;
@@ -48,7 +56,7 @@ for(const style of ['coloring','colored'])for(const offer of active)test(`${offe
  get('orderButton').events.click();
  const message=decodeURIComponent(url);
  assert.ok(message.includes(offer.contents));
- assert.ok(message.includes(`${offer.price} DH`));
+ assert.ok(message.includes(`${selectedPrice} DH`));
  assert.match(message,/envoi numérique du PDF/);
  assert.ok(message.includes(style==='colored'?'Histoire déjà en couleur':'Histoire à colorier'));
 });
@@ -56,6 +64,7 @@ for(const style of ['coloring','colored'])for(const offer of active)test(`${offe
 test('only Digital is on sale, both PDF styles are available and historical printed packs are preserved',()=>{
  assert.deepEqual(active.map(p=>p.id),[1]);
  assert.deepEqual(catalogue[0].available_styles,['coloring','colored']);
+ assert.deepEqual(catalogue[0].style_prices,{coloring:79,colored:119});
  assert.deepEqual(catalogue[0].styles,['coloring']);
  assert.match(catalogue[0].contents,/colorier/);
  for(const id of [2,3]){

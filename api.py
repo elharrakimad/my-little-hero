@@ -11,7 +11,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from openai import OpenAI
 from supabase import create_client
-from packs import get_pack
+from packs import PACKS, get_pack, get_pack_price
 from child_profile import gender_instruction
 from character_identity import IDENTITY_INSTRUCTION
 from story_reference import visual_reference_instruction
@@ -21,6 +21,12 @@ from site_analytics import validate_event
 from pydantic import BaseModel, ConfigDict, Field
 
 app = FastAPI(title="My Little Hero API", version="0.1.0")
+
+
+@app.get("/api/packs")
+def available_packs():
+    """Public commercial catalogue, without generation or database writes."""
+    return {"packs": [p for p in PACKS.values() if p.get("active", False)]}
 
 # GitHub Pages frontend needs to call this API from the browser.
 app.add_middleware(
@@ -137,7 +143,7 @@ def save_order_to_supabase(order_ref, name, age, language, pack, covers, referen
         "language": language,
         "pack": offer["name"],
         "adventure_count": len(covers),
-        "total_price": offer["price"],
+        "total_price": get_pack_price(pack, covers[0].get("book_style", book_style)),
         "status": "WAITING_FOR_PAYMENT",
         "adventures": adventures,
         "reference_path": reference_path,
@@ -369,7 +375,7 @@ Aucun texte, logo ou watermark. Aucun personnage ou univers protégé.
             "ok": True,
             "order_ref": order_ref,
             "pack_id": pack_id,
-            "total_price": offer["price"],
+            "total_price": get_pack_price(pack_id, book_style),
             "covers": covers,
         }
 
